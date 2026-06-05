@@ -1,0 +1,63 @@
+// prisma/schema.prisma
+ 
+generator client {
+  provider = "prisma-client-js"
+}
+ 
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+ 
+// ─── Category ───────────────────────────────────────────
+model Category {
+  id          Int        @id @default(autoincrement())
+  name        String
+  slug        String     @unique
+  description String     @default("")
+ 
+  // Relation - ერთ კატეგორიას ბევრი კერძი აქვს
+  items       MenuItem[]
+}
+ 
+// ─── MenuItem ────────────────────────────────────────────
+model MenuItem {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String   @default("")
+  price       Float
+  imageUrl    String   @default("/images/default.jpg")
+  available   Boolean  @default(true)
+ 
+  // Foreign Key - category-სთან კავშირი
+  categoryId  Int
+  category    Category @relation(fields: [categoryId], references: [id])
+ 
+  // Relation - ამ კერძის შეკვეთის პოზიციები
+  orderItems  OrderItem[]
+}
+ 
+// ─── Order ───────────────────────────────────────────────
+model Order {
+  id         Int         @id @default(autoincrement())
+  total      Float
+  status     String      @default("pending")
+  createdAt  DateTime    @default(now())
+ 
+  items      OrderItem[]
+}
+ 
+// ─── OrderItem ───────────────────────────────────────────
+model OrderItem {
+  id         Int      @id @default(autoincrement())
+  quantity   Int      @default(1)
+  price      Float    // ფასი შეკვეთის მომენტში
+ 
+  // Relations
+  orderId    Int
+  order      Order    @relation(fields: [orderId], references: [id])
+ 
+  menuItemId Int
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
+}
+
